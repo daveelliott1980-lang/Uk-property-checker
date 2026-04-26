@@ -1,0 +1,22 @@
+# Render Blueprint — one-click deploy config.
+# When deployed via "New > Blueprint" on Render, this fills in everything
+# automatically. The only thing the user has to do is paste their two
+# credentials into the form Render shows.
+
+services:
+  - type: web
+    name: uk-property-checker
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: EPC_EMAIL
+        sync: false   # Render will prompt the user to enter this
+      - key: EPC_API_KEY
+        sync: false   # Render will prompt the user to enter this
+      - key: NODE_VERSION
+        value: 20

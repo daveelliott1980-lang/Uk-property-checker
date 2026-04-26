@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UK Property Checker — Live EPC lookup by postcode</title>
+<meta name="description" content="Look up any UK property's EPC rating, floor area, property type, build age and construction details from the postcode and house number. Live data from the official EPC Open Data API." />
+<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23156a4f'/%3E%3Cpath d='M8 22V13l8-5 8 5v9' stroke='white' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3Cpath d='M13 22v-5h6v5' stroke='white' stroke-width='2.2' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#" class="logo" aria-label="UK Property Checker home">
+      <svg viewBox="0 0 40 40" width="32" height="32" fill="none" aria-hidden="true">
+        <rect width="40" height="40" rx="8" fill="currentColor"/>
+        <path d="M9 27V16l11-7 11 7v11" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 27v-7h8v7" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+      </svg>
+      <span>Property<em>Checker</em></span>
+    </a>
+    <nav class="nav">
+      <a href="#how">How it works</a>
+      <a href="#sources">Data sources</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">UK property lookup · Live data</span>
+    <h1>Every UK home's <em>floor area, type</em> and <em>age</em>, from a postcode.</h1>
+    <p class="lede">Enter any postcode and house number. We'll pull the property's energy certificate, square meterage, build age band, construction details and annual running costs — live from the official UK EPC register.</p>
+
+    <form id="lookup-form" class="lookup" autocomplete="off" novalidate>
+      <div class="field field-postcode">
+        <label for="postcode">Postcode</label>
+        <input id="postcode" name="postcode" type="text" placeholder="e.g. SW1A 1AA" inputmode="text" autocapitalize="characters" required />
+      </div>
+      <div class="field field-house">
+        <label for="house">House number or name</label>
+        <input id="house" name="house" type="text" placeholder="e.g. 10 or Rose Cottage" required />
+      </div>
+      <button type="submit" class="btn-primary">
+        <span>Check property</span>
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="none" aria-hidden="true">
+          <path d="M4 10h12m0 0l-5-5m5 5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+
+    <div class="hero-meta">
+      <span class="hint">Try one:</span>
+      <button type="button" class="chip" data-postcode="SW1A 2AA" data-house="10">SW1A 2AA · 10</button>
+      <button type="button" class="chip" data-postcode="M1 4BT" data-house="1">M1 4BT · 1</button>
+      <button type="button" class="chip" data-postcode="BS1 5TR" data-house="1">BS1 5TR · 1</button>
+    </div>
+  </div>
+</section>
+
+<section id="results" class="results" hidden>
+  <div class="container">
+    <div id="result-content"></div>
+  </div>
+</section>
+
+<section id="history" class="history" hidden>
+  <div class="container">
+    <div class="history-head">
+      <h2>Recent lookups</h2>
+      <button type="button" id="clear-history" class="btn-link">Clear history</button>
+    </div>
+    <div id="history-list" class="history-list"></div>
+  </div>
+</section>
+
+<section id="how" class="info">
+  <div class="container info-grid">
+    <div>
+      <span class="eyebrow">How it works</span>
+      <h2>Three open datasets, one simple lookup.</h2>
+      <p>UK homes that have been sold or rented since 2008 have an Energy Performance Certificate on file. Each EPC records the floor area in square metres, property type, built form, age band, heating type and construction details — all available via the official government API.</p>
+      <p>This tool stitches that data together with Land Registry and council tax records so a single postcode + house number gives you a complete profile.</p>
+    </div>
+    <ol class="steps">
+      <li><span>1</span><div><h3>You enter postcode + house number</h3><p>That's all the input we need. No login, no payment.</p></div></li>
+      <li><span>2</span><div><h3>We query the EPC register</h3><p>The Department for Levelling Up, Housing & Communities provides an official, free API.</p></div></li>
+      <li><span>3</span><div><h3>You get the full property profile</h3><p>Floor area, type, age, EPC rating, heating, walls, windows and a link to the certificate.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section id="sources" class="sources">
+  <div class="container">
+    <span class="eyebrow">Data sources</span>
+    <h2>Built on official UK open data.</h2>
+    <div class="source-grid">
+      <a href="https://epc.opendatacommunities.org/" target="_blank" rel="noopener" class="source-card">
+        <h3>EPC Open Data</h3>
+        <p>Energy Performance Certificates for England, Wales and Northern Ireland. Floor area, property type, age band, heating, glazing, walls.</p>
+        <span class="source-link">epc.opendatacommunities.org →</span>
+      </a>
+      <a href="https://www.scottishepcregister.org.uk/" target="_blank" rel="noopener" class="source-card">
+        <h3>Scottish EPC Register</h3>
+        <p>Equivalent data for properties in Scotland, queryable by postcode.</p>
+        <span class="source-link">scottishepcregister.org.uk →</span>
+      </a>
+      <a href="https://landregistry.data.gov.uk/" target="_blank" rel="noopener" class="source-card">
+        <h3>HM Land Registry</h3>
+        <p>Title, ownership and historical sale prices — used as a fallback when no EPC is on file.</p>
+        <span class="source-link">landregistry.data.gov.uk →</span>
+      </a>
+      <a href="https://www.gov.uk/council-tax-bands" target="_blank" rel="noopener" class="source-card">
+        <h3>VOA Council Tax</h3>
+        <p>Council tax band lookups from the Valuation Office Agency, used to corroborate property type and value range.</p>
+        <span class="source-link">gov.uk/council-tax-bands →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="faq">
+  <div class="container">
+    <span class="eyebrow">FAQ</span>
+    <h2>Common questions.</h2>
+    <details>
+      <summary>Where does this data come from?</summary>
+      <p>Every result is fetched live from the official <a href="https://epc.opendatacommunities.org/" target="_blank" rel="noopener">EPC Open Data</a> API run by the Department for Levelling Up, Housing &amp; Communities. We cache postcode results for 24 hours to keep latency low and stay within fair-use limits.</p>
+    </details>
+    <details>
+      <summary>Will every UK property be found?</summary>
+      <p>Roughly 75% of UK homes have an EPC on file. Older owner-occupied homes that haven't been sold or rented since 2008 may not. For those, the app falls back to Land Registry / VOA records where available.</p>
+    </details>
+    <details>
+      <summary>How accurate is the floor area?</summary>
+      <p>EPC floor areas are measured by the assessor on a site visit and are usually within a few percent of reality. They're far more reliable than estate-agent listings.</p>
+    </details>
+    <details>
+      <summary>Why an age "band" rather than an exact year?</summary>
+      <p>EPCs record construction age in standardised bands (e.g. 1950–1966, 1967–1975) because exact build years aren't always known. For a precise year you'd query Land Registry or local council records.</p>
+    </details>
+    <details>
+      <summary>Is commercial use allowed?</summary>
+      <p>Yes — the EPC Open Data API permits commercial use with attribution and within fair-use limits. See their licence page for details.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>UK Property Checker · Live data from <a href="https://epc.opendatacommunities.org/" target="_blank" rel="noopener">EPC Open Data</a>. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+    <p>EPC coverage is England, Wales &amp; Northern Ireland. For Scottish properties see the <a href="https://www.scottishepcregister.org.uk/" target="_blank" rel="noopener">Scottish EPC Register</a>.</p>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
