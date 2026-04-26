@@ -143,8 +143,8 @@ function mapRow(r) {
     county: str(r.county),
     postTown: str(r.posttown),
     uprn: str(r.uprn),
-    certificateUrl: lmk
-      ? `https://find-energy-certificate.service.gov.uk/energy-certificate/${lmk}`
+    certificateUrl: r.postcode
+      ? `https://find-energy-certificate.service.gov.uk/find-a-certificate/search-by-postcode?postcode=${encodeURIComponent(String(r.postcode).replace(/\s+/g, "+"))}`
       : "https://find-energy-certificate.service.gov.uk/",
   };
 }
